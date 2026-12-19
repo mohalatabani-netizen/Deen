@@ -177,6 +177,7 @@ header .logo{animation:glow 3.5s ease-in-out infinite!important}header h1,header
 nav button{min-width:0}#bm{flex:none!important;width:56px;display:flex;align-items:center;justify-content:center;padding:0!important}
 #mn{display:none;position:fixed;left:14px;bottom:calc(68px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100vw - 28px));background:linear-gradient(#16694a,#0e4d34);border:1.5px solid #e8c76a;border-radius:18px;padding:10px;z-index:30;box-shadow:0 12px 34px #0009;color:#fff}
 #mn.on{display:block}#mn .mb{display:block;width:100%;padding:12px;margin:0 0 8px;background:linear-gradient(#f0d27a,#c9a24a);color:#0b3b28;font-weight:700;font-size:1rem;border-radius:12px!important;cursor:pointer}#mn .mb:last-of-type{margin-bottom:0}
+#mn .vs{margin-top:8px;padding:11px 12px;background:#0a3324;border:1px solid #e8c76a;border-radius:12px;text-align:center;font-weight:700;color:#fff}#mn .vs b{color:#e8c76a;font-size:1.1rem;margin-right:6px}
 #mn .rv{display:none;margin:0 0 10px;padding:10px;background:#0a3324;border-radius:12px;text-align:center}#mn .rv.on{display:block}
 #mn .rv a{display:block;color:#e8c76a;word-break:break-all;font-size:.95rem;margin-bottom:8px;text-decoration:none}
 #mn .rv button{padding:8px 16px;margin:2px;background:#16694a;color:#fff;border:1px solid #e8c76a!important;border-radius:10px!important;font-size:.9rem;cursor:pointer}
@@ -236,7 +237,7 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 </main>
 
 <nav><button id="bs" class="on">الشيوخ و صناع المحتوى الديني</button><button data-v="shorts">Shorts</button></nav>
-<div id="mn"><button class="mb" data-t="rc">تواصل معنا</button><div class="rv" id="rc"><a href="mailto:moh.alatabani@gmail.com" dir="ltr">moh.alatabani@gmail.com</a><button class="cp" data-v="moh.alatabani@gmail.com">نسخ</button></div><button class="mb" data-t="rs">مشاركة</button><div class="rv" id="rs"><a href="https://mohalatabani-netizen.github.io/Deen/" dir="ltr">https://mohalatabani-netizen.github.io/Deen/</a><button class="cp" data-v="https://mohalatabani-netizen.github.io/Deen/">نسخ</button><button id="shn" style="display:none">مشاركة عبر التطبيقات</button></div></div>
+<div id="mn"><button class="mb" data-t="rc">تواصل معنا</button><div class="rv" id="rc"><a href="mailto:moh.alatabani@gmail.com" dir="ltr">moh.alatabani@gmail.com</a><button class="cp" data-v="moh.alatabani@gmail.com">نسخ</button></div><button class="mb" data-t="rs">مشاركة</button><div class="rv" id="rs"><a href="https://mohalatabani-netizen.github.io/Deen/" dir="ltr">https://mohalatabani-netizen.github.io/Deen/</a><button class="cp" data-v="https://mohalatabani-netizen.github.io/Deen/">نسخ</button><button id="shn" style="display:none">مشاركة عبر التطبيقات</button></div><div class="vs">عدد زيارات الموقع: <b id="vc">…</b></div></div>
 <script>
 var YT_KEY="AIzaSyDIYb2IMy2UAvhGe6ptzOxImSO57pvbg-o"; /* مفتاح YouTube Data API v3 */
 var L=[["0HN-lJIH0d8","الحريق"],["c-ATANwS30A","تدبر الفاتحة (الآيات ١ إلى ٣)"],["O4WH9gkIMz4","إنما المؤمنون إخوة"],["-uTVAQc_Exg","منزلة التفكر | الدرس الثاني"],["X35X4a2E1-M","منزلة التفكر | الدرس الأول"],["sLy8yMk2qcE","أستخيرك | تأملات في دعاء الاستخارة"],["8I319dwApPU","وتحسبونه هينا | حادثة الإفك"],["2SRqTCd3UkY","بَلْ هُوَ خَيْرٌ لَكُم | حادثة الإفك"],["Pq0iNJ4HVqc","ألهاكم التكاثر"],["BgzGsaUsp1Y","رحم الله أبا ذر"],["s26wXYvKBw0","أم أبيها | السيدة فاطمة"],["UHTRKCPRBiI","ربة البيت | السيدة خديجة"],["LfGJ_8zY4ew","سيدة القصر | السيدة آسية"],["5xUFG5MJZgE","هو علي هين | السيدة مريم"],["-fxXjNmQKEg","المحراب | السيدة مريم"],["Fg4MJIorMlc","وضعتها أنثى | السيدة مريم"],["_MhqB4y9llU","روح وجسد"],["R6X8Ql2HiAk","الأساس | اهدنا"],["HYHdDsu-p8c","فتح المنان بشرح حديث النعمان"],["avh5JegXOKE","الصلاة | اهدنا"],["mKB1oGRH2HM","الشافية | اهدنا"],["dOQ6T7voZS0","مقاصد الفاتحة | اهدنا"]];
@@ -349,5 +350,9 @@ mn.querySelectorAll(".mb").forEach(function(b){b.onclick=function(){var r=$(b.da
 mn.querySelectorAll(".cp").forEach(function(b){b.onclick=function(){var v=b.dataset.v;function ok(){b.textContent="تم النسخ";setTimeout(function(){b.textContent="نسخ"},1500)}
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(ok,function(){});else{var t=document.createElement("textarea");t.value=v;document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){}t.remove()}}});
 if(navigator.share){$("shn").style.display="block";$("shn").onclick=function(){navigator.share({title:document.title,url:"https://mohalatabani-netizen.github.io/Deen/"}).catch(function(){})}}
+(function(){var vc=$("vc"),B="https://api.counterapi.dev/v1/deen-mohalatabani/visits/";function show(n){vc.textContent=Number(n).toLocaleString("ar-EG")}
+try{var c=localStorage.getItem("vc_last");if(c)show(c)}catch(e){}
+var cnt=false;try{cnt=!sessionStorage.getItem("vc_done")}catch(e){cnt=true}
+fetch(B+(cnt?"up":"")).then(function(r){return r.json()}).then(function(d){if(d&&typeof d.count=="number"){show(d.count);try{localStorage.setItem("vc_last",d.count);sessionStorage.setItem("vc_done","1")}catch(e){}}}).catch(function(){if(vc.textContent=="…")vc.textContent="—"})})();
 list();
 </script></body></html>
