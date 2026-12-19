@@ -238,7 +238,7 @@ function kick(){var m=$("more");if(sio&&m){sio.unobserve(m);sio.observe(m)}}
 function loadMore(){var c=cur;if(!c||c.loading||c.done)return;c.loading=true;
 function bad(){c.loading=false;c.done=true;if(cur!==c)return;if(!c.items.length)c.items=fallback(c.s);drawLessons()}
 (YT_KEY?api((c.s.all?"UU":"UULF")+c.s.id.slice(2),c.next):piped(c.s.id,c.next,false)).then(function(r){if(cur!==c)return;c.loading=false;if(r.err)return bad();
-c.items=c.items.concat(r.items);c.next=r.next;if(!r.next)c.done=true;
+r.items=r.items.map(function(v){return vid(v.id,v.t)});c.items=c.items.concat(r.items);c.next=r.next;if(!r.next)c.done=true;
 var ld=$("ls").querySelector(".ld");if(ld)ld.remove();if(!c.q){$("ls").insertAdjacentHTML("beforeend",r.items.map(card).join(""));refresh()}else drawLessons();kick()}).catch(bad)}
 function openCh(s){show("sheikh");$("bs").classList.add("on");
 $("v-sheikh").innerHTML="<h2>"+(s===R?"تلاوات "+s.n:s.n)+'</h2><input id="q" class="srch" type="search" placeholder="ابحث"><div id="ls"><div class="ld"><i></i></div></div><div id="more"></div>';
