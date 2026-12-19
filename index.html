@@ -233,7 +233,12 @@ $("v-sheikh").innerHTML="";$("v-shorts").innerHTML="";
 document.querySelectorAll("nav button").forEach(function(b){b.classList.remove("on")});scrollTo(0,0)}
 function names(q){$("nm").innerHTML=S.map(function(s,i){return norm(s.n).indexOf(q)>-1?'<button class="sk" style="animation-delay:'+(i*.08)+'s" onclick="sheikh('+i+')">'+s.n+"<em>◂</em></button>":""}).join("")}
 function list(){$("v-home").innerHTML='<input id="q0" class="srch" type="search" placeholder="ابحث عن شيخ"><div id="nm"></div>';names("");$("q0").oninput=function(e){names(norm(e.target.value))}}
-function openBig(src,sh){closeBig(1);var o=document.createElement("div");o.id="big";o.innerHTML='<div class="bw'+(sh?" v":"")+'"><iframe allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="'+AL+'" src="'+src+'"></iframe></div><button id="x">خروج</button>';document.body.appendChild(o);$("x").onclick=function(){closeBig()}}
+var bigSh=0,bgT=null;
+function ytCmd(f){var fr=document.querySelector("#big iframe");if(fr&&fr.contentWindow)fr.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:""}),"*")}
+function bgKeep(){clearInterval(bgT);var n=0;ytCmd("playVideo");bgT=setInterval(function(){if(!document.hidden||!document.getElementById("big")||bigSh||++n>40){clearInterval(bgT);return}ytCmd("playVideo")},700)}
+document.addEventListener("visibilitychange",function(){if(!document.getElementById("big"))return;if(document.hidden){if(bigSh)ytCmd("pauseVideo");else bgKeep()}else clearInterval(bgT)});
+window.addEventListener("pagehide",function(){clearInterval(bgT);var o=document.getElementById("big");if(o)o.remove()});
+function openBig(src,sh){bigSh=sh?1:0;if(!sh)src+=(src.indexOf("?")>-1?"&":"?")+"enablejsapi=1";closeBig(1);var o=document.createElement("div");o.id="big";o.innerHTML='<div class="bw'+(sh?" v":"")+'"><iframe allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="'+AL+'" src="'+src+'"></iframe></div><button id="x">خروج</button>';document.body.appendChild(o);$("x").onclick=function(){closeBig()}}
 function closeBig(n){var o=$("big");if(o)o.remove();if(!n&&cur)refresh()}
 function card(v){return '<article class="lc" data-big="'+esc(v.big)+'" data-sh="'+(v.sh?1:0)+'"><div class="frame th">'+(v.id?'<img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg">':'<div class="ph"><i></i></div>')+'<span class="pl"></span><div class="tap"></div></div>'+(v.t?"<h3>"+esc(v.t)+"</h3>":"")+"</article>"}
 function refresh(){}
