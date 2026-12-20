@@ -308,12 +308,16 @@ if(!on&&a)a.remove();
 if(on&&!adOn){ytCmd("mute");adMuted=1}
 if(!on&&adOn&&adMuted){ytCmd("unMute");adMuted=0}
 adOn=on}
+var sA=0,sI=0,sU=0,DBG=/[?&]debug/.test(location.search);
 window.addEventListener("message",function(e){if(!/youtube/.test(e.origin||"")||bigSh)return;var fr=document.querySelector("#big iframe");if(!fr||e.source!==fr.contentWindow)return;var d=e.data;try{if(typeof d=="string")d=JSON.parse(d)}catch(x){return}
-if(!d||d.event!="infoDelivery"||!d.info||!d.info.videoData||!d.info.videoData.video_id)return;
-var m=(fr.src||"").match(/\/embed\/([\w-]{11})/);if(!m)return;
-adShow(d.info.videoData.video_id!==m[1]?1:0)});
+if(!d||!d.info||typeof d.info!="object")return;var f=d.info,m=(fr.src||"").match(/\/embed\/([\w-]{11})/),id=m?m[1]:"";
+if(DBG){var g=$("dbg");if(!g){g=document.createElement("div");g.id="dbg";g.style.cssText="position:fixed;bottom:0;left:0;right:0;z-index:99;background:#000c;color:#0f0;font:11px monospace;padding:4px;direction:ltr;max-height:30vh;overflow:auto;word-break:break-all";document.body.appendChild(g)}g.textContent=(d.event||"")+" "+JSON.stringify(f).slice(0,400)}
+if(f.adState!==undefined)sA=f.adState===1||f.adState===true?1:0;
+if(f.videoData&&f.videoData.video_id&&id)sI=f.videoData.video_id!==id?1:0;
+if(f.videoUrl&&id)sU=f.videoUrl.indexOf(id)<0?1:0;
+adShow(sA||sI||sU?1:0)});
 function openBig(src,sh){bigSh=sh?1:0;if(!sh)src+=(src.indexOf("?")>-1?"&":"?")+"enablejsapi=1";closeBig(1);var o=document.createElement("div");o.id="big";o.innerHTML='<div class="bw'+(sh?" v":"")+'"><iframe allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="'+AL+'" src="'+src+'"></iframe></div><button id="x">خروج</button>';document.body.appendChild(o);$("x").onclick=function(){closeBig()};bgPause=0;var fr=o.querySelector("iframe");fr.onload=function(){try{fr.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*")}catch(e){}};bgStart(sh)}
-function closeBig(n){var o=$("big");if(o)o.remove();adOn=0;adMuted=0;bgStop();if(!n&&cur)refresh()}
+function closeBig(n){var o=$("big");if(o)o.remove();adOn=0;adMuted=0;sA=sI=sU=0;bgStop();if(!n&&cur)refresh()}
 function card(v){return '<article class="lc" data-big="'+esc(v.big)+'" data-sh="'+(v.sh?1:0)+'"><div class="frame th">'+(v.id?'<img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg">':'<div class="ph"><i></i></div>')+'<span class="pl"></span><div class="tap"></div></div>'+(v.t?"<h3>"+esc(v.t)+"</h3>":"")+"</article>"}
 function refresh(){}
 function drawLessons(){var pool=cur.q?cur.items.concat(cur.sh||[]):cur.items,h=pool.filter(function(v){return norm(v.t).indexOf(cur.q)>-1}).map(card).join("");
