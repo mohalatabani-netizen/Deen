@@ -479,12 +479,13 @@ if(/ما تيسر|خطبه|خطب |درس |دروس|محاضره|موعظه|دع
 if(/(?: من| خواتيم| خواتم| اواخر| اوائل| مقطع| ايات| ايه)(?: من)? (?:سوره|سورتي) /.test(x))return 0;
 var o=suraOf(t);if(o<999)return o+1;return /تلاوه|تلاوات|القران|قران|ترتيل|سوره|سورتي|ايات/.test(x)?999:0}
 function resolveQ(s){return resolve(s).catch(function(){return fetch("https://www.googleapis.com/youtube/v3/channels?part=id&forUsername="+s.h+"&key="+YT_KEY).then(function(r){return r.json()}).then(function(d){s.id=d.items[0].id;try{localStorage.setItem("cid:"+s.h,s.id)}catch(e){}return s})})}
-function startQ(s){if(sio)sio.disconnect();var c=cur={s:s,items:[],q:"",done:false},lim=40;
+var QC={};
+function startQ(s){if(sio)sio.disconnect();var c=cur={s:s,items:[],q:"",done:false,n:0},lim=40;
 function draw(){if(cur!==c)return;var seen={},main=[],rest=[];c.items.forEach(function(v){if(v.o<999&&!seen[v.o]){seen[v.o]=1;main.push(v);v.x=0}else{v.x=1;rest.push(v)}});function by(a,b){return a.o-b.o}var l=main.sort(by).concat(rest.sort(by)).filter(function(v){return norm(v.t).indexOf(c.q)>-1});
-var mid=0,h=l.slice(0,lim).map(function(v){var p="";if(v.x&&!mid){mid=1;p='<h3 class="qh">تلاوات أخرى</h3>'}return p+card(v)}).join("");if(l.length>lim)h+='<button class="more" id="qm">عرض المزيد</button>';if(!c.done)h+='<div class="ld"><i></i></div>';else if(!h)h='<div class="note">'+(c.items.length?"لا توجد نتائج":"تعذّر تحميل الفيديوهات")+'</div>';$("ls").innerHTML=h;var m=$("qm");if(m)m.onclick=function(){lim+=40;draw()}}
+var mid=0,h=l.slice(0,lim).map(function(v){var p="";if(v.x&&!mid){mid=1;p='<h3 class="qh">تلاوات أخرى</h3>'}return p+card(v)}).join("");if(l.length>lim)h+='<button class="more" id="qm">عرض المزيد</button>';if(!c.done)h='<div class="ld"><i></i></div><div class="note">جاري ترتيب السور… '+c.n.toLocaleString("ar-EG")+' فيديو</div>';else if(!h)h='<div class="note">'+(c.items.length?"لا توجد نتائج":"تعذّر تحميل الفيديوهات")+'</div>';$("ls").innerHTML=h;var m=$("qm");if(m)m.onclick=function(){lim+=40;draw()}}
 $("q").placeholder="ابحث باسم السورة";$("q").oninput=function(e){c.q=norm(e.target.value).replace(/^\s*سوره\s+/,"").trim();lim=40;draw()};
-function pg(tok,n){return api("UU"+s.id.slice(2),tok).then(function(r){if(cur!==c)return;if(r.err)throw 0;r.items.forEach(function(v){var x=vid(v.id,v.t);var k=recKind(v.t);if(k){x.o=k;c.items.push(x)}});if(r.next&&n<100){if(n%5===0)draw();return pg(r.next,n+1)}c.done=true;draw()})}
-draw();resolveQ(s).then(function(){return pg(null,0)}).catch(function(){c.done=true;draw()})}
+function pg(tok,n){return api("UU"+s.id.slice(2),tok).then(function(r){if(cur!==c)return;if(r.err)throw 0;r.items.forEach(function(v){var x=vid(v.id,v.t);var k=recKind(v.t);if(k){x.o=k;c.items.push(x)}});c.n+=r.items.length;if(r.next&&n<100){var t=document.querySelector("#ls .note");if(t)t.textContent="جاري ترتيب السور… "+c.n.toLocaleString("ar-EG")+" فيديو";return pg(r.next,n+1)}QC[s.id]=c.items;c.done=true;draw()})}
+draw();resolveQ(s).then(function(){if(cur!==c)return;if(QC[s.id]){c.items=QC[s.id];c.done=true;draw();return}return pg(null,0)}).catch(function(){c.done=true;draw()})}
 function quran(){show("sheikh");$("bs").classList.remove("on");
 $("v-sheikh").innerHTML='<div class="hh"><h2>تلاوات القرآن الكريم</h2></div><input id="qs" class="srch" type="search" placeholder="ابحث باسم الشيخ"><div id="ql"></div>';
 function names(){var q=norm($("qs").value).trim();$("ql").innerHTML=QR.map(function(s,i){return norm(s.n).indexOf(q)>-1?'<button class="sk" data-q="'+i+'">'+s.n+'</button>':""}).join("")||'<div class="note">لا توجد نتائج</div>'}
