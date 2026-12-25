@@ -39,6 +39,8 @@ def send(name, title):
     body = {"app_id": APP_ID, "target_channel": "push",
             "headings": {"en": name, "ar": name},
             "contents": {"en": title, "ar": title},
+            "chrome_web_icon": SITE + "notify-icon.png", "firefox_icon": SITE + "notify-icon.png",
+            "chrome_web_badge": SITE + "notify-badge.png",
             "url": SITE + "?ch=" + urllib.parse.quote(name)}
     for segment in ("Total Subscriptions", "Subscribed Users"):
         body["included_segments"] = [segment]

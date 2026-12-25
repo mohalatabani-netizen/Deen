@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>دروس دينية و قرآن كريم في مكان واحد</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://www.youtube-nocookie.com"><link rel="preconnect" href="https://i.ytimg.com"><link rel="preconnect" href="https://www.googleapis.com" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <meta name="claude:search" content="موقع عربي لمشاهدة محاضرات ومقاطع شيوخ مختارين من قنواتهم على يوتيوب، بتصميم أخضر وذهبي مستوحى من المسجد النبوي، مع قائمة سفلية للشيوخ وقسم للشورتس.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e4d34">
@@ -491,9 +491,11 @@ function sheikh(i){openCh(S[i])}
 function mkrio(box){if(rio)rio.disconnect();rio=new IntersectionObserver(function(es){es.forEach(function(e){var s=e.target,f=s.querySelector("iframe");
 if(e.isIntersecting&&!f){f=document.createElement("iframe");f.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");f.allow=AL;f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";f.src=s.dataset.src;s.appendChild(f)}
 else if(!e.isIntersecting&&f)f.remove()})},{root:box,threshold:.6})}
-function addShort(box,it,pos){var d=document.createElement("div");d.innerHTML='<section class="rl" data-src="'+esc(it.src)+'"><div class="ph"><i></i></div><div class="sw"></div>'+(it.pn?'<button class="chb" data-c="'+esc(it.cid||"")+'" data-p="'+esc(it.pn)+'">'+esc(it.pn)+' ‹</button>':"")+'</section>';var el=d.firstChild,k=box.querySelectorAll(".rl");
+function addShort(box,it,pos){var th=it.id?' style="background:#000 url(https://i.ytimg.com/vi/'+it.id+'/oar2.jpg) center/cover"':"";var d=document.createElement("div");d.innerHTML='<section class="rl" data-src="'+esc(it.src)+'"'+th+'><div class="ph"><i></i></div><div class="sw"></div>'+(it.pn?'<button class="chb" data-c="'+esc(it.cid||"")+'" data-p="'+esc(it.pn)+'">'+esc(it.pn)+' ‹</button>':"")+'</section>';var el=d.firstChild,k=box.querySelectorAll(".rl");
 if(pos==null||pos>=k.length)box.appendChild(el);else box.insertBefore(el,k[pos]);rio.observe(el);}
 var SP={};
+/* قنوات للشورتس فقط */
+var EX=[["د. إبراهيم إمام","dr.ibrahem_emam"],["يوسف محمد","yousufmohamed-y"],["إبراهيم عبد الغني","ibrahemabdelghany95"]].map(function(a){return {n:a[0],id:"",h:a[1],videos:[],shorts:[]}});
 function newerFirst(a){return a.map(function(v){return {v:v,k:-Math.log(1-Math.random())*(1+v.age/50)}}).sort(function(x,y){return x.k-y.k}).map(function(x){return x.v})}
 function shortsPage(id,tok){var k=id+"|"+(tok||"");if(!SP[k]){SP[k]=YT_KEY?api("UUSH"+id.slice(2),tok):piped(id,tok,true);SP[k].then(function(r){if(r.err)delete SP[k]},function(){delete SP[k]})}return SP[k]}
 function shorts(){var box=$("v-shorts"),seen={},pool=[],shown=[],tm=null,left=0,got=0;mkrio(box);box.innerHTML="";box.scrollTop=0;
@@ -504,9 +506,11 @@ function tail(){if(!box.classList.contains("on"))return;var k=box.querySelectorA
 for(var i=k.length-1;i>=keep;i--)k[i].remove();shown.length=Math.min(shown.length,keep);seen={};shown.forEach(function(id){seen[id]=1});
 var lists=pool.map(function(a){return newerFirst(a.filter(function(v){return !seen[v.id]}))}).filter(function(a){return a.length});
 var out=[],r=0;while(out.length<500){var any=false;shuf(lists.map(function(_,i){return i})).forEach(function(i){var v=lists[i][r];if(v&&!seen[v.id]){seen[v.id]=1;out.push(v);any=true}});if(!any)break;r++}
+if(lists.length>=6)try{localStorage.setItem("shc",JSON.stringify(out.slice(0,60).map(function(v){return {id:v.id,pn:v.pn,cid:v.cid}})))}catch(e){}
 seen={};shown.forEach(function(id){seen[id]=1});out.forEach(function(v){add(v)})}
-function sched(){clearTimeout(tm);if(shown.length){tm=setTimeout(tail,350);return}var ne=pool.filter(function(a){return a.length}).length;tm=setTimeout(tail,ne>=6?250:1200)}
-var ch=[];S.concat([R,F,LH]).forEach(function(s){(s.subs||[s]).forEach(function(c){c.pn=s.n;ch.push(c)})});left=ch.length;box.onclick=function(e){var b=e.target.closest&&e.target.closest(".chb");if(!b)return;var t=null;S.concat([R,F,LH]).forEach(function(x){if(x.n===b.dataset.p)t=x});if(t)openCh(t)};
+function sched(){clearTimeout(tm);if(shown.length){tm=setTimeout(tail,350);return}var ne=pool.filter(function(a){return a.length}).length;tm=setTimeout(tail,ne>=3?60:250)}
+try{shuf(JSON.parse(localStorage.getItem("shc")||"[]")).slice(0,8).forEach(function(c){var x=vid(c.id,"",1);x.pn=c.pn;x.cid=c.cid;add(x)})}catch(e){}
+var ch=[];S.concat([R,F,LH],EX).forEach(function(s){(s.subs||[s]).forEach(function(c){c.pn=s.n;ch.push(c)})});left=ch.length;box.onclick=function(e){var b=e.target.closest&&e.target.closest(".chb");if(!b)return;var t=null;S.concat([R,F,LH],EX).forEach(function(x){if(x.n===b.dataset.p)t=x});if(t)openCh(t)};
 ch.forEach(function(s){var n=0,mine=[];pool.push(mine);
 function step(tok){return shortsPage(s.id,tok).then(function(r){if(r.err||!box.classList.contains("on"))return;got+=r.items.length;shuf(r.items.map(function(v,i){var x=vid(v.id,v.t,1);x.age=n*50+i;x.pn=s.pn;x.cid=s.id;return x})).forEach(function(v){mine.push(v)});sched();if(r.next&&++n<6)return step(r.next)})}
 resolve(s).then(function(){return step(null)}).catch(function(){}).then(function(){if(--left==0&&!got&&box.classList.contains("on"))ch.forEach(function(x){if(okid(x))(function(p){p.pn=x.pn;addShort(box,p)})(plist("UUSH",x,1))})})})}
@@ -652,6 +656,9 @@ function stars(){document.querySelectorAll("#nm .sk,#ql .sk").forEach(function(b
  var on=PINS.indexOf(n)>-1,t=on?"★":"☆";if(st.textContent!==t)st.textContent=t;b.style.order=on?-1:0})}
 document.addEventListener("click",function(e){var st=e.target.closest&&e.target.closest(".star");if(!st)return;e.preventDefault();e.stopPropagation();var n=pinName(st.parentNode),i=PINS.indexOf(n);if(i>-1)PINS.splice(i,1);else PINS.push(n);try{localStorage.setItem("pins",JSON.stringify(PINS))}catch(x){}stars()},true);
 new MutationObserver(stars).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#mr button");if(b&&b.classList.contains("on")){e.stopPropagation();e.preventDefault();home();scrollTo(0,0)}},true);
+/* تجهيز أول دفعة شورتس في الخلفية */
+setTimeout(function(){shuf(S.concat(EX).filter(function(s){return !s.subs})).slice(0,4).forEach(function(s){resolve(s).then(function(){return shortsPage(s.id,null)}).catch(function(){})})},2500);
 (function(){var st=[],at=0,back=false,o={show:show,home:home,list:list,quran:quran,openCh:openCh,shorts:shorts,openBig:openBig};
 function box(){return document.querySelector(".view.on .srch")}
 function save(){var c=st[at],b=box();if(c){c.q=b?b.value:"";c.y=scrollY}}
