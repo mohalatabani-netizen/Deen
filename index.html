@@ -267,7 +267,7 @@ header .tag{margin-top:-14px!important;font-size:1.28rem!important;line-height:1
 header .dua{margin-top:0!important;font-size:1.12rem!important}
 header .logo{cursor:pointer}
 #v-sheikh .qv{background:#0e4d34}
-#dall{display:block;margin:0 auto 14px}
+#dall,#vids{display:block;margin:0 auto 14px}
 .sr1{display:flex;gap:8px;margin:0 0 8px}
 .sr1 button{padding:13px 12px;border:1.5px solid #e8c76a!important;border-radius:14px!important;background:transparent;color:var(--ink);font-family:inherit;font-size:1rem;cursor:pointer}
 .sr1 button:first-child{flex:1;text-align:right}
@@ -538,7 +538,8 @@ var MQ=null,MQP=null;try{MQ=JSON.parse(localStorage.getItem("mq1")||"null")}catc
 function mqLoad(){if(MQ)return Promise.resolve(MQ);if(!MQP)MQP=fetch("https://mp3quran.net/api/v3/reciters?language=ar").then(function(r){return r.json()}).then(function(d){MQ=d.reciters.map(function(r){return {n:r.name,m:r.moshaf.map(function(m){return {name:m.name,server:m.server,l:m.surah_list}})}});try{localStorage.setItem("mq1",JSON.stringify(MQ))}catch(e){}return MQ}).catch(function(){MQP=null;return []});return MQP}
 mqLoad();
 function mqFind(n){function k(t){return norm(t).replace(/الشيخ/g,"").replace(/\s+/g,"")}var x=k(n),r=(MQ||[]).filter(function(r){return k(r.n)===x})[0];if(!r)return null;
- return r.m.filter(function(m){return /حفص/.test(m.name)&&/مرتل/.test(m.name)})[0]||r.m.filter(function(m){return /حفص/.test(m.name)})[0]||r.m[0]}
+ function score(m){return (/حفص/.test(m.name)?1000:0)+(m.l||"").split(",").length+(/مرتل/.test(m.name)?0.5:0)}
+ return r.m.slice().sort(function(a,b){return score(b)-score(a)})[0]}
 var DB=null;function db(mode,fn){if(!DB)DB=new Promise(function(ok,no){var q=indexedDB.open("quran-audio",1);q.onupgradeneeded=function(){q.result.createObjectStore("a")};q.onsuccess=function(){ok(q.result)};q.onerror=no});
  return DB.then(function(d){return new Promise(function(ok,no){var t=d.transaction("a",mode),r=fn(t.objectStore("a"));t.oncomplete=function(){ok(r.result)};t.onerror=t.onabort=no})})}
 function mqUrl(m,i){return m.server+("00"+i).slice(-3)+".mp3"}
@@ -551,23 +552,24 @@ function auPlay(i){var u=mqUrl(auM,i),req=++auReq;
  function start(src){if(req!==auReq||!au)return;if(auURL)URL.revokeObjectURL(auURL);auURL=src.slice(0,5)==="blob:"?src:null;a.src=src;var p=a.play();if(p)p.catch(function(){})}
  db("readonly",function(o){return o.get(u)}).then(function(b){start(b?URL.createObjectURL(b):u)},function(){start(u)});
  a.onended=function(){var n=auList[auList.indexOf(i)+1];if(n)auPlay(n)}}
-function audioPage(s,m){var box=$("v-sheikh"),list=(m.l||"").split(",").map(Number).filter(Boolean),stop=true;m.sheikh=s.n;
- box.innerHTML='<div class="hh"><h2>'+s.n+'</h2></div>'+QV+'<div class="note">'+m.name+' · صوت من mp3quran.net</div><button class="rec" id="dall">تحميل المصحف كاملاً</button><input id="q" class="srch" type="search" placeholder="ابحث باسم السورة"><div id="ls"></div>';
+function audioPage(s,m,video){var box=$("v-sheikh"),list=(m.l||"").split(",").map(Number).filter(Boolean),stop=true;m.sheikh=s.n;
+ box.innerHTML='<div class="hh"><h2>'+s.n+'</h2></div>'+QV+'<button class="rec" id="dall">تحميل المصحف كاملاً</button><input id="q" class="srch" type="search" placeholder="ابحث باسم السورة"><div id="ls"></div>';
  function draw(){var q=norm($("q").value).replace(/سوره/g,"").trim();db("readonly",function(o){return o.getAllKeys()}).catch(function(){return []}).then(function(keys){if(!box.contains($("dall")))return;
   $("ls").innerHTML=list.filter(function(i){return norm(SURA[i-1]).indexOf(q)>-1}).map(function(i){var d=keys.indexOf(mqUrl(m,i))>-1;return '<div class="sr1"><button data-p="'+i+'">▶ سورة '+SURA[i-1]+'</button><button data-d="'+i+'"'+(d?' disabled':'')+'>'+(d?"محفوظة ✓":"تحميل")+'</button></div>'}).join("")||'<div class="note">لا توجد نتائج</div>'})}
+ if(list.length<114){$("dall").textContent="تحميل السور المتاحة";$("q").insertAdjacentHTML("beforebegin",'<div class="note">المتاح صوتياً '+list.length+' سورة فقط من ١١٤</div><button class="rec" id="vids">باقي التلاوات: فيديوهات القناة</button>');$("vids").onclick=function(){video($("q").value)}}
  $("q").oninput=draw;
  $("ls").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.p){auM=m;auList=list;auPlay(+b.dataset.p);return}
   b.disabled=true;b.textContent="جاري التحميل…";mqSave(mqUrl(m,+b.dataset.d)).then(draw,function(){toast("تعذّر التحميل");draw()})};
  $("dall").onclick=function(){var btn=this;if(!stop){stop=true;return}
   if(!confirm("حجم المصحف كبير وقد يصل إلى مئات الميجابايت. هل تريد التحميل الآن؟"))return;
   stop=false;var k=0;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-  function end(t){stop=true;btn.textContent="تحميل المصحف كاملاً";if(t)toast(t);if(box.contains(btn))draw()}
-  (function next(){if(stop||!box.contains(btn))return end();if(k>=list.length)return end("تم تحميل المصحف");btn.textContent="إيقاف ("+k+" من "+list.length+")";mqSave(mqUrl(m,list[k])).then(function(){k++;draw();next()},function(){end("توقف التحميل: تأكد من الإنترنت ومساحة الهاتف")})})()};
+  function end(t){stop=true;btn.textContent=list.length<114?"تحميل السور المتاحة":"تحميل المصحف كاملاً";if(t)toast(t);if(box.contains(btn))draw()}
+  (function next(){if(stop||!box.contains(btn))return end();if(k>=list.length)return end("تم التحميل");btn.textContent="إيقاف ("+k+" من "+list.length+")";mqSave(mqUrl(m,list[k])).then(function(){k++;draw();next()},function(){end("توقف التحميل: تأكد من الإنترنت ومساحة الهاتف")})})()};
  draw()}
 var openVideo=openCh;
 openCh=function(s){if(!s.qr)return openVideo(s);
  function video(q){openVideo(s);$("v-sheikh").insertAdjacentHTML("afterbegin",'<div class="note">تلاوات هذا القارئ فيديو وتحتاج إلى إنترنت</div>');if(q&&$("q")){$("q").value=q;if($("q").oninput)$("q").oninput({target:$("q")})}}
- function audio(m){show("sheikh");openedS=s;markSeen(s);$("bq").classList.add("on");audioPage(s,m)}
+ function audio(m){show("sheikh");openedS=s;markSeen(s);$("bq").classList.add("on");audioPage(s,m,video)}
  if(MQ){var m=mqFind(s.n);return m?audio(m):video()}
  show("sheikh");var box=$("v-sheikh");box.innerHTML='<input id="q" class="srch" type="search" placeholder="ابحث باسم السورة"><div class="ld"><i></i></div>';var w=$("q");
  mqLoad().then(function(){if(!box.contains(w)||!box.classList.contains("on"))return;var q=w.value,m=mqFind(s.n);if(!m)return video(q);audio(m);$("q").value=q;$("q").oninput()})};
