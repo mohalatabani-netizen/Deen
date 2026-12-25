@@ -1,4 +1,4 @@
-var C="deen-v5",BASE=["./","index.html","manifest.json","icon-192.png","icon-512.png","icon-1024.png"];
+var C="deen-v7",BASE=["./","index.html","manifest.json","icon-192.png","icon-512.png","icon-1024.png"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(BASE)}));self.skipWaiting()});
 self.addEventListener("activate",function(e){e.waitUntil(self.clients.claim())});
 // الشبكة أولاً ثم النسخة المحفوظة، لملفات الموقع فقط
