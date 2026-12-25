@@ -352,7 +352,7 @@ function latest(){if(LT&&Date.now()-LT.t<18e5)return Promise.resolve(LT.v);
 try{var c=JSON.parse(localStorage.getItem("latest1")||"null");if(c&&Date.now()-c.t<18e5){LT=c;return Promise.resolve(c.v)}}catch(e){}
 var ch=chans().concat(QR.filter(function(s){return s!==R}).map(function(s){return {s:s,n:s.n}}));
 return Promise.all(ch.map(function(x){return (x.s.qr?resolveQ(x.s):resolve(x.s)).then(function(){return fetch("https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=6&playlistId=UULF"+x.s.id.slice(2)+"&key="+YT_KEY)}).then(function(r){return r.json()}).then(function(d){return (d.items||[]).map(function(i){return {id:i.snippet.resourceId.videoId,t:i.snippet.title,d:i.snippet.publishedAt,by:x.n}})}).catch(function(){return []})})).then(function(a){var v=[].concat.apply([],a).sort(function(x,y){return y.d<x.d?-1:1}).slice(0,40);if(v.length){LT={t:Date.now(),v:v};try{localStorage.setItem("latest1",JSON.stringify(LT))}catch(e){}}return v})}
-function home(){$("v-home").innerHTML='<input id="q0" class="srch" type="search" placeholder="ابحث"><div id="sr"></div><div id="lt"><div class="hh"><h2>أحدث التنزيلات</h2></div><div id="ltv"><div class="ld"><i></i></div></div></div>';var box=$("ltv");$("q0").onfocus=loadAll;$("q0").oninput=function(){lim=40;srch()};
+function home(){$("v-home").innerHTML='<div class="hh"><h2>أحدث التنزيلات</h2></div><input id="q0" class="srch" type="search" placeholder="ابحث"><div id="sr"></div><div id="lt"><div id="ltv"><div class="ld"><i></i></div></div></div>';var box=$("ltv");$("q0").onfocus=loadAll;$("q0").oninput=function(){lim=40;srch()};
 latest().then(function(v){box.innerHTML=v.map(function(x){return rcard(mk(x.id,x.t,x.by))}).join("")||'<div class="note">تعذّر تحميل الفيديوهات</div>'})}
 function list(){$("v-home").innerHTML='<div class="hh"><h2>الدروس الدينية</h2></div><input id="q0" class="srch" type="search" placeholder="اكتب اسم الشيخ أو الدرس"><div id="nm"></div><div id="sr"></div>';names("");$("q0").onfocus=loadAll;$("q0").oninput=function(){lim=40;srch()}}
 var bigSh=0,bgT=null,bgPause=0;
@@ -523,6 +523,20 @@ $("ql").innerHTML=h||'<div class="note">لا توجد نتائج</div>'}
 $("qs").oninput=names;$("ql").onclick=function(e){var b=e.target.closest("[data-q]");if(b){var n=b.dataset.s;openCh(QR[b.dataset.q]);if(n){$("q").value=n;$("q").oninput({target:$("q")})}}};names()}
 QR.sort(function(a,b){return (b===R)-(a===R)});
 addEventListener("scroll",function(){var m=document.querySelector(".view.on .more");if(m&&m.getBoundingClientRect().top<innerHeight+800)m.click()},{passive:true});
+(function(){var st=[],at=0,back=false,o={show:show,home:home,list:list,quran:quran,openCh:openCh,shorts:shorts,openBig:openBig};
+function box(){return document.querySelector(".view.on .srch")}
+function save(){var c=st[at],b=box();if(c){c.q=b?b.value:"";c.y=scrollY}}
+function go(key,run){if(!back&&!(st[at]&&st[at].key===key)){if(st[at])at++;st.length=at;st[at]={key:key,run:run};history[at?"pushState":"replaceState"]({i:at},"")}run()}
+function on(id){$(id).classList.add("on")}
+show=function(v){if(!back)save();o.show(v)};
+home=function(){go("home",function(){o.show("home");o.home()})};
+list=function(){go("list",function(){o.show("home");on("bs");o.list()})};
+quran=function(){go("quran",function(){o.quran()})};
+openCh=function(s){go("ch:"+s.n,function(){o.openCh(s);if(s===F){$("bs").classList.remove("on");on("bf")}})};
+shorts=function(){go("shorts",function(){o.show("shorts");document.querySelector("#mr [data-v]").classList.add("on");o.shorts()})};
+openBig=function(src,sh){var had=!!$("big");o.openBig(src,sh);if(!had)history.pushState({i:at,big:1},"");$("x").onclick=function(){history.back()}};
+addEventListener("popstate",function(e){if($("big")){closeBig();return}var i=e.state&&e.state.i;if(i==null||!st[i]||e.state.big||i===at)return;save();at=i;var c=st[i];back=true;c.run();var b=box();if(b&&c.q){b.value=c.q;if(b.oninput)b.oninput({target:b})}back=false;setTimeout(function(){scrollTo(0,c.y||0)},60)});
+})();
 home();
 
 </script></body></html>
