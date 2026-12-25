@@ -1,0 +1,26 @@
+{
+ "name": "دين",
+ "short_name": "دين",
+ "description": "دروس دينية و قرآن كريم في مكان واحد",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0e4d34",
+ "theme_color": "#0e4d34",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
