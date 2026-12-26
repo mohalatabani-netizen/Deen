@@ -488,11 +488,27 @@ function markSeen(s){(s.subs||[s]).forEach(function(c){var k=s.n+"|"+c.id,ids=CU
 setTimeout(newCheck,2500);document.addEventListener("visibilitychange",function(){if(!document.hidden)newCheck()});
 setTimeout(bellCheck,4000);setInterval(bellCheck,6e5);document.addEventListener("visibilitychange",function(){if(!document.hidden)bellCheck()});
 function sheikh(i){openCh(S[i])}
-function mkrio(box){if(rio)rio.disconnect();rio=new IntersectionObserver(function(es){es.forEach(function(e){var s=e.target,f=s.querySelector("iframe");
-if(e.isIntersecting&&!f){f=document.createElement("iframe");f.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");f.allow=AL;f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";f.src=s.dataset.src;s.appendChild(f)}
-else if(!e.isIntersecting&&f)f.remove()})},{root:box,threshold:.6})}
+/* الشورتس: المقطع الحالي يعمل، والمقطعان التاليان يُحمَّلان مسبقاً بلا صوت */
+var SHC=null,SHB=null,shT=null,AHEAD=2;
+function shCmd(f,fn,a){if(f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:"command",func:fn,args:a||[]}),"*")}
+function shStart(f){shCmd(f,"unMute");shCmd(f,"seekTo",[0,true]);shCmd(f,"playVideo")}
+function shFrame(s,pre){var f=document.createElement("iframe");f.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");f.allow=AL;f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";
+ if(pre)f.dataset.pre="1";f.onload=function(){f.contentWindow.postMessage(JSON.stringify({event:"listening",id:1}),"*");f.dataset.ready="1";if(f.dataset.pre&&s===SHC)shStart(f)};
+ f.src=s.dataset.src+"&enablejsapi=1"+(pre?"&mute=1":"");s.appendChild(f)}
+function shSync(){if(!SHB||!SHC||!SHC.isConnected)return;var l=[].slice.call(SHB.querySelectorAll(".rl")),i=l.indexOf(SHC);
+ l.forEach(function(s,j){var f=s.querySelector("iframe");
+  if(j===i){if(!f)shFrame(s,false);else if(f.dataset.pre&&!f.dataset.on){f.dataset.on="1";if(f.dataset.ready)shStart(f)}}
+  else if(j>i&&j<=i+AHEAD){if(!f)shFrame(s,true);else if(f.dataset.on||!f.dataset.pre)f.remove()}
+  else if(f)f.remove()})}
+function shSoon(){clearTimeout(shT);shT=setTimeout(shSync,120)}
+window.addEventListener("message",function(e){if(!/youtube/.test(e.origin||""))return;var d=e.data;try{if(typeof d==="string")d=JSON.parse(d)}catch(x){return}
+ var st=d&&d.info&&typeof d.info==="object"?d.info.playerState:(d&&d.event==="onStateChange"?d.info:undefined);if(st!==1||!SHB)return;
+ [].forEach.call(SHB.querySelectorAll("iframe"),function(f){if(f.contentWindow===e.source&&f.closest(".rl")!==SHC)shCmd(f,"pauseVideo")})});
+function mkrio(box){if(rio)rio.disconnect();SHB=box;SHC=null;rio=new IntersectionObserver(function(es){es.forEach(function(e){
+ if(e.isIntersecting&&e.intersectionRatio>=.6){SHC=e.target;shSoon()}
+ else if(e.target===SHC&&!box.offsetParent&&getComputedStyle(box).display==="none"){SHC=null;[].forEach.call(box.querySelectorAll("iframe"),function(f){f.remove()})}})},{root:box,threshold:.6})}
 function addShort(box,it,pos){var th=it.id?' style="background:#000 url(https://i.ytimg.com/vi/'+it.id+'/oar2.jpg) center/cover"':"";var d=document.createElement("div");d.innerHTML='<section class="rl" data-src="'+esc(it.src)+'"'+th+'><div class="ph"><i></i></div><div class="sw"></div>'+(it.pn?'<button class="chb" data-c="'+esc(it.cid||"")+'" data-p="'+esc(it.pn)+'">'+esc(it.pn)+' ‹</button>':"")+'</section>';var el=d.firstChild,k=box.querySelectorAll(".rl");
-if(pos==null||pos>=k.length)box.appendChild(el);else box.insertBefore(el,k[pos]);rio.observe(el);}
+if(pos==null||pos>=k.length)box.appendChild(el);else box.insertBefore(el,k[pos]);rio.observe(el);shSoon()}
 var SP={};
 /* قنوات للشورتس فقط */
 var EX=[["د. إبراهيم إمام","dr.ibrahem_emam"],["يوسف محمد","yousufmohamed-y"],["إبراهيم عبد الغني","ibrahemabdelghany95"]].map(function(a){return {n:a[0],id:"",h:a[1],videos:[],shorts:[]}});
@@ -653,8 +669,13 @@ document.addEventListener("input",function(e){if(e.target.classList&&e.target.cl
 var PINS=[];try{PINS=JSON.parse(localStorage.getItem("pins")||"[]")}catch(e){}
 function pinName(b){var d=b.dataset;return d.i!==undefined?S[d.i].n:d.q!==undefined&&!d.s?QR[d.q].n:null}
 function stars(){document.querySelectorAll("#nm .sk,#ql .sk").forEach(function(b){var n=pinName(b);if(!n)return;var st=b.querySelector(".star");if(!st){st=document.createElement("i");st.className="star";st.setAttribute("role","button");st.setAttribute("aria-label","تثبيت");b.appendChild(st)}
- var on=PINS.indexOf(n)>-1,t=on?"★":"☆";if(st.textContent!==t)st.textContent=t;b.style.order=on?-1:0})}
-document.addEventListener("click",function(e){var st=e.target.closest&&e.target.closest(".star");if(!st)return;e.preventDefault();e.stopPropagation();var n=pinName(st.parentNode),i=PINS.indexOf(n);if(i>-1)PINS.splice(i,1);else PINS.push(n);try{localStorage.setItem("pins",JSON.stringify(PINS))}catch(x){}stars()},true);
+ var on=PINS.indexOf(n)>-1,t=on?"★":"☆";if(st.textContent!==t)st.textContent=t;b.style.order=on?-(PINS.indexOf(n)+1):0})}
+document.addEventListener("click",function(e){var st=e.target.closest&&e.target.closest(".star");if(!st)return;e.preventDefault();e.stopPropagation();var n=pinName(st.parentNode),i=PINS.indexOf(n);if(i>-1)PINS.splice(i,1);else PINS.push(n);try{localStorage.setItem("pins",JSON.stringify(PINS))}catch(x){}
+ var btn=st.parentNode,all=[].slice.call(btn.parentNode.querySelectorAll(".sk")),was=all.map(function(b){return b.getBoundingClientRect().top});stars();
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ all.forEach(function(b,k){var dy=was[k]-b.getBoundingClientRect().top;if(dy)b.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}],{duration:550,easing:"cubic-bezier(.2,.8,.2,1)"})});
+ if(i<0){scrollTo({top:Math.max(0,btn.parentNode.getBoundingClientRect().top+scrollY-110),behavior:"smooth"});
+  setTimeout(function(){btn.animate([{transform:"scale(1)",boxShadow:"0 0 0 0 rgba(232,199,106,0)"},{transform:"scale(1.04)",boxShadow:"0 0 0 5px rgba(232,199,106,.6)"},{transform:"scale(1)",boxShadow:"0 0 0 0 rgba(232,199,106,0)"}],{duration:600})},450)}},true);
 new MutationObserver(stars).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#mr button");if(b&&b.classList.contains("on")){e.stopPropagation();e.preventDefault();home();scrollTo(0,0)}},true);
 /* تجهيز أول دفعة شورتس في الخلفية */
