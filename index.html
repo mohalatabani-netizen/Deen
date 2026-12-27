@@ -623,6 +623,12 @@ function dlStart(urls){if(DL.on)return;DL.on=true;DL.urls=urls;DL.total=urls.len
  one(0,1)}
 function dlResume(){if(DL.on)return;var q=null;try{q=JSON.parse(localStorage.getItem("dlq"))}catch(e){}if(q&&q.length&&navigator.onLine)dlStart(q)}
 addEventListener("online",dlResume);document.addEventListener("visibilitychange",function(){if(!document.hidden){dlWake();dlResume()}});setTimeout(dlResume,3000);
+/* تحميل في الخلفية (أندرويد) يكمل بعد الخروج */
+function bgStart(urls,name){if(!("BackgroundFetchManager" in window)||!navigator.serviceWorker)return dlStart(urls);
+ navigator.serviceWorker.ready.then(function(reg){return db("readonly",function(o){return o.getAllKeys()}).then(function(keys){
+  var need=urls.filter(function(u){return keys.indexOf(u)<0}),id="quran|"+urls[0];if(!need.length)return toast("تم التحميل");
+  return reg.backgroundFetch.get(id).then(function(old){if(old)return toast("التحميل شغال، تابعه من إشعارات الموبايل");
+   return reg.backgroundFetch.fetch(id,need,{title:"تحميل مصحف "+name,icons:[{src:"icon-192.png",sizes:"192x192",type:"image/png"}]}).then(function(){toast("بدأ التحميل، تقدر تخرج وتتابعه من الإشعارات")})})})}).catch(function(){dlStart(urls)})}
 var au=null,auURL=null,auList=[],auM=null,auReq=0;
 function auPlay(i){var u=mqUrl(auM,i),req=++auReq;
  if(!au){au=document.createElement("div");au.id="au";au.innerHTML='<div><b id="aun"></b><button id="aux">✕</button></div>'+QV+'<audio controls></audio>';document.body.appendChild(au);
@@ -644,8 +650,10 @@ function audioPage(s,m,video){var box=$("v-sheikh"),list=(m.l||"").split(",").ma
  function mine(){return DL.urls[0]===urls[0]}
  function ui(){if(!box.contains(btn))return removeEventListener("dl",ui);btn.textContent=DL.on&&mine()?"إيقاف ("+DL.done+" من "+DL.total+")":label;if(mine()&&DL.done!==last){last=DL.done;draw()}}
  addEventListener("dl",ui);ui();
+ if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",function f(e){if(!box.contains(btn))return navigator.serviceWorker.removeEventListener("message",f);if(e.data==="quran-saved")draw()});
+ if(navigator.serviceWorker)navigator.serviceWorker.startMessages();
  btn.onclick=function(){if(DL.on){if(mine())dlStop("تم الإيقاف");else toast("يوجد تحميل آخر شغال، انتظر حتى ينتهي");return}
-  if(!confirm("حجم المصحف كبير وقد يصل إلى مئات الميجابايت. اترك الموقع مفتوحاً حتى يكتمل. هل تريد التحميل الآن؟"))return;dlStart(urls)};
+  if(!confirm("حجم المصحف كبير وقد يصل إلى مئات الميجابايت. هل تريد التحميل الآن؟"))return;bgStart(urls,s.n)};
  draw()}
 var openVideo=openCh;
 /* مصحف كامل على خادم mp3quran لقارئ لا يطابقه البحث بالاسم */
