@@ -1,9 +1,11 @@
-var C="deen-v18",BASE=["./","index.html","manifest.json","icon-192.png","icon-512.png","icon-1024.png"];
-self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(BASE)}));self.skipWaiting()});
-self.addEventListener("activate",function(e){e.waitUntil(self.clients.claim())});
-// الشبكة أولاً ثم النسخة المحفوظة، لملفات الموقع فقط
+var C="deen-v19",BASE=["./","index.html","manifest.json","icon-192.png","icon-512.png","icon-1024.png"];
+self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(BASE.map(function(u){return new Request(u,{cache:"reload"})}))}));self.skipWaiting()});
+// حذف نسخ الواجهة القديمة (المصاحف المحملة محفوظة في مكان آخر ولا تتأثر)
+self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n.indexOf("deen-")===0&&n!==C}).map(function(n){return caches.delete(n)}))}).then(function(){return self.clients.claim()}))});
+// الشبكة أولاً ثم آخر نسخة محفوظة
 self.addEventListener("fetch",function(e){var u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;
- e.respondWith(fetch(e.request,{cache:"no-cache"}).then(function(r){if(r.ok){var copy=r.clone();caches.open(C).then(function(c){c.put(e.request,copy)})}return r}).catch(function(){return caches.match(e.request,{ignoreSearch:true}).then(function(r){return r||(e.request.mode==="navigate"?caches.match("index.html"):Response.error())})}))});
+ var nav=e.request.mode==="navigate",key=nav?"index.html":e.request;
+ e.respondWith(fetch(e.request,{cache:"no-cache"}).then(function(r){if(r.status===200){var copy=r.clone();e.waitUntil(caches.open(C).then(function(c){return c.put(key,copy)}))}return r}).catch(function(){return caches.open(C).then(function(c){return c.match(key,{ignoreSearch:true})}).then(function(r){return r||Response.error()})}))});
 self.addEventListener("notificationclick",function(e){e.notification.close();e.waitUntil(clients.matchAll({type:"window"}).then(function(l){return l.length?l[0].focus():clients.openWindow("./")}))});
 
 // حفظ ملفات التحميل الخلفي في نفس مكان المصاحف داخل الموقع
