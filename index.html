@@ -378,7 +378,7 @@ $("v-sheikh").innerHTML="";$("v-shorts").innerHTML="";
 ["home","sheikh","shorts"].forEach(function(x){$("v-"+x).classList.toggle("on",x==v)});
 document.querySelectorAll("#mr button").forEach(function(b){b.classList.remove("on")});var sh=v=="shorts";(sh?document.body:$("mrh")).appendChild($("mr"));$("mr").classList.toggle("fx",sh);scrollTo(0,0)}
 function names(q){if(!$("nm"))return;var w=q?q.split(/\s+/):[];$("nm").innerHTML=S.map(function(s,i){var n=norm(s.n);return w.every(function(t){return n.indexOf(t)>-1})?'<button class="sk" style="animation-delay:'+(i*.08)+'s" data-i="'+i+'" onclick="sheikh('+i+')">'+s.n+"</button>":""}).join("");nbadge()}
-var F={n:"فتاوى الشيخ مصطفى العدوي",id:"",h:"ftawamostafaaladwy",videos:[],shorts:[]},AC=null,lim=40,upT=null;
+var F={n:"الفتاوى",merge:1,subs:[{t:"الشيخ مصطفى العدوي",id:"",h:"ftawamostafaaladwy",videos:[],shorts:[]},{t:"الشيخ ابن عثيمين",id:"",h:"ibnothaimeentv",videos:[],shorts:[]},{t:"الشيخ ابن باز",id:"",h:"alsheikhbinbaz",videos:[],shorts:[]},{t:"الشيخ صالح الفوزان",id:"",h:"dralfawzann",videos:[],shorts:[]}]},AC=null,lim=40,upT=null;
 function chans(){var ch=[];S.concat([R,F]).forEach(function(s){(s.subs||[s]).forEach(function(c){ch.push({s:c,n:s.n+(s.subs&&c.t?" - "+c.t:"")})})});return ch}
 function mk(id,t,by){return {id:id,t:t,by:by,k:norm(t+" "+by),big:"https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&rel=0&playsinline=1"}}
 function upd(){clearTimeout(upT);upT=setTimeout(function(){if($("q0")&&$("q0").value.trim())srch()},250)}
@@ -448,22 +448,29 @@ function refresh(){}
 function drawLessons(){var pool=cur.q?cur.items.concat(cur.sh||[]):cur.items,h=pool.filter(function(v){return norm(v.t).indexOf(cur.q)>-1}).map(card).join("");
 if(!h&&cur.done)h='<div class="note">'+(cur.items.length?"لا توجد نتائج":"تعذّر تحميل الفيديوهات")+'</div>';$("ls").innerHTML=h}
 function kick(){var m=$("more");if(sio&&m){sio.unobserve(m);sio.observe(m)}}
-function loadMore(){var c=cur;if(!c||c.loading||c.done)return;c.loading=true;
+function loadMore(){var c=cur;if(!c||c.loading||c.done)return;c.loading=true;if(c.s.merge)return loadMerged(c);
 function bad(){c.loading=false;c.done=true;if(cur!==c)return;if(!c.items.length)c.items=fallback(c.s);drawLessons()}
 (YT_KEY?api((c.s.all?"UU":"UULF")+c.s.id.slice(2),c.next):piped(c.s.id,c.next,false)).then(function(r){if(cur!==c)return;c.loading=false;if(r.err)return bad();
 r.items=r.items.map(function(v){return vid(v.id,v.t)});c.items=c.items.concat(r.items);c.next=r.next;if(!r.next)c.done=true;
 var ld=$("ls").querySelector(".ld");if(ld)ld.remove();if(!c.q){$("ls").insertAdjacentHTML("beforeend",r.items.map(card).join(""));refresh()}else drawLessons();kick()}).catch(bad)}
-function loadShortsFor(c){if(c.sh)return;c.sh=[];var s=c.s;
+/* الفتاوى: كل القنوات في قائمة واحدة بالتناوب */
+function loadMerged(c){var tok=c.tok||(c.tok={});
+ Promise.all(c.s.subs.map(function(b,i){if(tok[i]===null)return [];
+  return resolve(b).then(function(){return YT_KEY?api("UULF"+b.id.slice(2),tok[i]):piped(b.id,tok[i],false)}).then(function(r){if(r.err)throw 0;tok[i]=r.next||null;return r.items.map(function(v){return vid(v.id,v.t+" - "+b.t)})}).catch(function(){tok[i]=null;return []})})).then(function(all){if(cur!==c)return;c.loading=false;
+  var items=[];for(var k=0;all.some(function(a){return k<a.length});k++)all.forEach(function(a){if(a[k])items.push(a[k])});
+  c.items=c.items.concat(items);c.done=c.s.subs.every(function(b,i){return tok[i]===null});
+  var ld=$("ls").querySelector(".ld");if(ld)ld.remove();if(!c.items.length)drawLessons();else if(!c.q){$("ls").insertAdjacentHTML("beforeend",items.map(card).join(""));refresh()}else drawLessons();kick()})}
+function loadShortsFor(c){if(c.sh)return;c.sh=[];if(c.s.merge)return;var s=c.s;
 function pg(tok,n){(YT_KEY?api("UUSH"+s.id.slice(2),tok):piped(s.id,tok,true)).then(function(r){if(cur!==c||r.err)return;c.sh=c.sh.concat(r.items.map(function(v){var x=vid(v.id,v.t,1);x.sh=1;return x}));if(c.q)drawLessons();if(r.next&&n<6)pg(r.next,n+1)}).catch(function(){})}pg(null,0)}
 function startCh(s){if(sio)sio.disconnect();$("q").value="";$("ls").innerHTML='<div class="ld"><i></i></div>';
 var c=cur={s:s,items:[],q:"",next:null,loading:false,done:false};
 $("q").oninput=function(e){c.q=norm(e.target.value);if(c.q)loadShortsFor(c);drawLessons();kick()};
 resolve(s).then(function(){if(cur!==c)return;sio=new IntersectionObserver(function(es){if(es[0].isIntersecting)loadMore()},{rootMargin:"900px"});sio.observe($("more"));loadMore()}).catch(function(){if(cur!==c)return;c.items=fallback(s);c.done=true;drawLessons()})}
 function openCh(s){show("sheikh");openedS=s;markSeen(s);$("bs").classList.add("on");
-var t=s.subs?'<div class="tabs">'+s.subs.map(function(b,i){return '<button class="tb'+(i?"":" on")+'" data-i="'+i+'">'+b.t+"</button>"}).join("")+"</div>":"";
+var t=s.subs&&!s.merge?'<div class="tabs">'+s.subs.map(function(b,i){return '<button class="tb'+(i?"":" on")+'" data-i="'+i+'">'+b.t+"</button>"}).join("")+"</div>":"";
 $("v-sheikh").innerHTML='<div class="hh"><h2>'+(s.qr?"تلاوات "+s.n:s.n)+'</h2><button id="bell" aria-label="إشعارات الفيديوهات الجديدة"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2a6 6 0 0 0-6 6v4l-2 3v1h16v-1l-2-3V8a6 6 0 0 0-6-6zm0 20a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z"/></svg></button></div>'+t+'<input id="q" class="srch" type="search" placeholder="'+(s===F?"ابحث عن الفتوى":"ابحث")+'"><div id="ls"></div><div id="more"></div>';
 var tb=document.querySelectorAll(".tb");tb.forEach(function(b){b.onclick=function(){tb.forEach(function(x){x.classList.remove("on")});b.classList.add("on");startCh(s.subs[b.dataset.i])}});
-if(s.qr){if(s!==R)$("bell").remove();else bellInit(s);$("bs").classList.remove("on");$("bq").classList.add("on");if(s===R)startCh(s);else startQ(s)}else{bellInit(s);startCh(s.subs?s.subs[0]:s)}}
+if(s.qr){if(s!==R)$("bell").remove();else bellInit(s);$("bs").classList.remove("on");$("bq").classList.add("on");if(s===R)startCh(s);else startQ(s)}else{bellInit(s);startCh(s.subs&&!s.merge?s.subs[0]:s)}}
 function toast(t){var d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
 function bellsGet(){try{return JSON.parse(localStorage.getItem("bells2")||"{}")}catch(e){return{}}}
 function bellsSet(b){try{localStorage.setItem("bells2",JSON.stringify(b))}catch(e){}}
