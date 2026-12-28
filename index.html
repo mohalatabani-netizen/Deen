@@ -465,7 +465,7 @@ function pg(tok,n){(YT_KEY?api("UUSH"+s.id.slice(2),tok):piped(s.id,tok,true)).t
 function startCh(s){if(sio)sio.disconnect();$("q").value="";$("ls").innerHTML='<div class="ld"><i></i></div>';
 var c=cur={s:s,items:[],q:"",next:null,loading:false,done:false};
 $("q").oninput=function(e){c.q=norm(e.target.value);if(c.q)loadShortsFor(c);drawLessons();kick()};
-resolve(s).then(function(){if(cur!==c)return;sio=new IntersectionObserver(function(es){if(es[0].isIntersecting)loadMore()},{rootMargin:"900px"});sio.observe($("more"));loadMore()}).catch(function(){if(cur!==c)return;c.items=fallback(s);c.done=true;drawLessons()})}
+(s.merge?Promise.resolve():resolve(s)).then(function(){if(cur!==c)return;sio=new IntersectionObserver(function(es){if(es[0].isIntersecting)loadMore()},{rootMargin:"900px"});sio.observe($("more"));loadMore()}).catch(function(){if(cur!==c)return;c.items=fallback(s);c.done=true;drawLessons()})}
 function openCh(s){show("sheikh");openedS=s;markSeen(s);$("bs").classList.add("on");
 var t=s.subs&&!s.merge?'<div class="tabs">'+s.subs.map(function(b,i){return '<button class="tb'+(i?"":" on")+'" data-i="'+i+'">'+b.t+"</button>"}).join("")+"</div>":"";
 $("v-sheikh").innerHTML='<div class="hh"><h2>'+(s.qr?"تلاوات "+s.n:s.n)+'</h2><button id="bell" aria-label="إشعارات الفيديوهات الجديدة"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2a6 6 0 0 0-6 6v4l-2 3v1h16v-1l-2-3V8a6 6 0 0 0-6-6zm0 20a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z"/></svg></button></div>'+t+'<input id="q" class="srch" type="search" placeholder="'+(s===F?"ابحث عن الفتوى":"ابحث")+'"><div id="ls"></div><div id="more"></div>';
