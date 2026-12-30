@@ -484,7 +484,7 @@ function bellsSet(b){try{localStorage.setItem("bells2",JSON.stringify(b))}catch(
 function newest(c){return resolve(c).then(function(){return api("UULF"+c.id.slice(2))}).then(function(r){if(r.err||!r.items.length)throw 0;return r.items})}
 function bellSub(s,on){var b=bellsGet();if(!on){delete b[s.n];bellsSet(b);return Promise.resolve()}
 return Promise.all((s.subs||[s]).map(function(c){return newest(c).then(function(it){return[c,it]}).catch(function(){return null})})).then(function(rs){var o={};rs.forEach(function(x){if(x)o[x[0].id]=x[1].map(function(v){return v.id})});var b2=bellsGet();b2[s.n]=o;bellsSet(b2)})}
-function notify(t,b,tag){var o={body:b,tag:tag,lang:"ar",dir:"rtl"};function f(){try{new Notification(t,o)}catch(e){}}
+function notify(t,b,tag){var id=/^[\w-]{11}$/.test(tag)?tag:"",o={body:b,tag:tag,lang:"ar",dir:"rtl",data:{v:id}};function f(){try{var x=new Notification(t,o);x.onclick=function(){focus();if(id)openNotified(id);x.close()}}catch(e){}}
 if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.showNotification(t,o);else f()}).catch(f);else f()}
 var lastBC=0;
 function bellCheck(){if(!("Notification"in window)||Notification.permission!="granted"||Date.now()-lastBC<6e4)return;lastBC=Date.now();var b=bellsGet();
@@ -756,4 +756,11 @@ home();
  else if(p==="quran")quran();else if(p==="lessons")list();else if(p==="fatawa")openCh(F);else if(p==="shorts")shorts();
  var m=v&&v.match(/(?:youtu\.be\/|[?&]v=|shorts\/|live\/|embed\/|^)([\w-]{11})(?![\w-])/);if(m)openBig(mk(m[1],"","").big,0)})();
 
-</script></body></html>
+</script>
+<script>
+/* الضغط على الإشعار يفتح الفيديو نفسه */
+function openNotified(id){if(/^[\w-]{11}$/.test(id))openBig(vid(id,"").big,0)}
+if(navigator.serviceWorker){navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.video)openNotified(e.data.video)});navigator.serviceWorker.startMessages()}
+(function(){var q=new URLSearchParams(location.search),id=q.get("v");if(!id)return;history.replaceState(history.state,"",location.pathname);setTimeout(function(){openNotified(id)},300)})();
+</script>
+</body></html>
