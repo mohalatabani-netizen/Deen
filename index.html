@@ -694,7 +694,14 @@ openCh=function(s){if(!s.qr)return openVideo(s);
  show("sheikh");var box=$("v-sheikh");box.innerHTML='<input id="q" class="srch" type="search" placeholder="ابحث باسم السورة"><div class="ld"><i></i></div>';var w=$("q");
  mqLoad().then(function(){if(!box.contains(w)||!box.classList.contains("on"))return;var q=w.value,m=full(s.n);if(!m)return video(q);audio(m);$("q").value=q;$("q").oninput()})};
 var openBig0=openBig;openBig=function(a,b){if(au)au.querySelector("audio").pause();openBig0(a,b)};
-var IP=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();IP=e;if($("inst"))return;var b=document.createElement("button");b.id="inst";b.className="rec";b.textContent="تثبيت التطبيق";b.onclick=function(){IP.prompt();IP.userChoice.then(function(){b.remove()})};document.querySelector("header").insertBefore(b,document.querySelector("header .logo"))});
+/* زر التثبيت يظهر للجميع، ومع المتصفحات التي لا تدعمه تظهر الخطوات */
+var IP=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();IP=e});
+function instHelp(){var u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
+ if(/FBAN|FBAV|Instagram|Line\/|; wv\)/.test(u))return "أنت فاتح الموقع من داخل تطبيق آخر.\nافتح القائمة واختر «فتح في المتصفح» (Chrome أو Safari)، ثم اضغط تثبيت.";
+ if(ios)return "على الآيفون:\n١- افتح الموقع في Safari\n٢- اضغط زر المشاركة\n٣- اختر «إضافة إلى الشاشة الرئيسية»";
+ return "افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\nإذا لم تجدها افتح الموقع في Chrome."}
+if(!matchMedia("(display-mode: standalone),(display-mode: fullscreen)").matches&&!navigator.standalone){var ib=document.createElement("button");ib.id="inst";ib.className="rec";ib.textContent="تثبيت التطبيق";
+ ib.onclick=function(){if(IP){IP.prompt();IP.userChoice.then(function(c){if(c.outcome==="accepted")ib.remove()});IP=null}else alert(instHelp())};document.querySelector("header").insertBefore(ib,document.querySelector("header .logo"))}
 addEventListener("appinstalled",function(){if($("inst"))$("inst").remove()});
 var lastHomeQ=false;
 document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".lc");if(c)lastHomeQ=QR.some(function(s){return c.textContent.indexOf(s.n)>-1})},true);
