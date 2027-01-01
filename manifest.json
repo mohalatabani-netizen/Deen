@@ -1,38 +1,35 @@
 {
- "name": "دين",
+ "name": "دروس دينية و قرآن كريم",
  "short_name": "دين",
- "description": "دروس دينية و قرآن كريم في مكان واحد",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "./",
  "scope": "./",
- "display": "standalone",
- "background_color": "#0e4d34",
- "theme_color": "#0e4d34",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "theme_color": "#432918",
+ "background_color": "#432918",
  "icons": [
   {
-   "src": "icon-192.png",
+   "src": "icon-192.png?v=2",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icon-512.png",
+   "src": "icon-512.png?v=2",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icon-1024.png",
+   "src": "icon-1024.png?v=2",
    "sizes": "1024x1024",
    "type": "image/png",
    "purpose": "any"
-  },
-  {
-   "src": "icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
   }
  ]
 }
