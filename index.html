@@ -796,8 +796,9 @@ function audioPage(s,m,video){var box=$("v-sheikh"),list=(m.l||"").split(",").ma
   if(st){b.dataset.busy=1;b.disabled=true;b.textContent=st}else if(b.dataset.busy){delete b.dataset.busy;b.disabled=false;b.textContent="تحميل"}})}
  /* عداد التحميل في الخلفية */
  function bgWatch(){if(!box.contains(btn))return removeEventListener("bgq",bgWatch);if(!("BackgroundFetchManager" in window)||!navigator.serviceWorker)return;
-  navigator.serviceWorker.ready.then(function(g){return g.backgroundFetch.get("quran|"+urls[0])}).then(function(f){if(!f)return;return f.matchAll().then(function(rs){var n=urls.length-rs.length;rs.forEach(function(r){if(r.request)bgs[r.request.url]="جاري التحميل…"});paint();
-   function show(){if(box.contains(btn))btn.textContent="جاري التحميل ("+ar(n)+" من "+ar(urls.length)+")"}show();rs.forEach(function(r){r.responseReady.then(function(){n++;show();if(r.request){bgs[r.request.url]="تم ✓";paint()}},function(){})})})}).catch(function(){})}
+  navigator.serviceWorker.ready.then(function(g){return g.backgroundFetch.get("quran|"+urls[0])}).then(function(f){if(!f)return;return f.matchAll().then(function(rs){var n=urls.length-rs.length;/* تظهر "جاري التحميل" على أول سورة لم تكتمل بالترتيب */
+   function next(){var found=false;rs.forEach(function(r){if(!r.request)return;var u=r.request.url;if(bgs[u]==="تم ✓")return;if(found)delete bgs[u];else{bgs[u]="جاري التحميل…";found=true}});paint()}next();
+   function show(){if(box.contains(btn))btn.textContent="جاري التحميل ("+ar(n)+" من "+ar(urls.length)+")"}show();rs.forEach(function(r){r.responseReady.then(function(){n++;show();if(r.request){bgs[r.request.url]="تم ✓";next()}},function(){})})})}).catch(function(){})}
  addEventListener("bgq",bgWatch);paintNow=paint;bgWatch();
  if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",function f(e){if(!box.contains(btn))return navigator.serviceWorker.removeEventListener("message",f);if(e.data==="quran-saved"){bgs={};btn.textContent=label;draw()}});
  if(navigator.serviceWorker)navigator.serviceWorker.startMessages();
